@@ -41,6 +41,8 @@ header,footer{padding:0 6%;flex:none}
 svg{vertical-align:middle}
 .round{display:inline-grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;border:var(--line);background:var(--bg-glass);color:var(--g)}
 #sound{margin-right:-5px;border-color:transparent;background:transparent}
+.audio-controls{display:flex;align-items:center;gap:4px;flex:none}
+.audio-controls .round{width:36px;height:36px}
 main:focus{outline:none}main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#e5c38a44 transparent}
 section{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:100%;gap:clamp(12px,2.6cqh,26px);padding:12px 6% 16px;animation:enter .48s ease both}
 section>*{flex:none;max-width:100%}
@@ -335,13 +337,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <body>
 <div id="app" data-page="0">
 <div id="sky" aria-hidden="true"></div>
-<header><div id="progress" hidden aria-hidden="true"></div><div class="bar"><span class="brand" id="brand"></span><span class="small" id="chapter"></span><button class="round" id="sound" data-interactive></button></div></header>
+<header><div id="progress" hidden aria-hidden="true"></div><div class="bar"><span class="brand" id="brand"></span><span class="small" id="chapter"></span><div class="audio-controls" data-interactive><button class="round" id="musicToggle" data-act="play" hidden></button><button class="round" id="sound"></button></div></div></header>
 <main id="view" tabindex="-1"></main>
 <footer hidden></footer>
 <div id="announce" role="status" aria-live="polite" aria-atomic="true"></div>
 </div>
 <dialog aria-labelledby="modalTitle" data-interactive></dialog>
-<audio preload="none" id="audio"></audio>
+<audio preload="none" id="audio" loop></audio>
 <script>
 const WRAPPED_DATA = {
   // Edita solo este bloque. Usa rutas como "./assets/enero.jpg". Vacío = ilustración.
@@ -359,8 +361,8 @@ const WRAPPED_DATA = {
     {title:"Van Gogh en Vivo",photo:"./assets/fotos/momento-03-van-gogh-en-vivo.jpg",alt:"Gabriel besando la mejilla de Nicole entre girasoles en Van Gogh en Vivo",detail:"Nuestro date en Van Gogh en Vivo. Muchos girasoles, pero ninguno tan reluciente como tú."},
     {title:"¡Bachillerato completado!",photo:"./assets/fotos/momento-04-celebracion-bachillerato.jpg",alt:"Mesa de celebración con una felicitación para Gabriel y una dedicatoria de Nicole",detail:"Celebrando que terminé el bachillerato. Gracias por acompañarme y hacer esta celebración tan especial."},
     {title:"Jean y Cyclops",photo:"./assets/fotos/momento-05-cosplay-jean-cyclops-avengers-doomsday.jpg",alt:"Nicole y Gabriel con sus cosplays de Jean y Cyclops en el cine",detail:"Nuestros cosplays para Avengers: Doomsday. La Jean a mi Cyclops"}]},
-  // Carátula cuadrada 1:1. Canción local, por ejemplo "./assets/cancion.mp3".
-  audio:{heading:"Nuestra banda sonora",src:"",photo:"",alt:"[Carátula 1:1]",title:"[Canción placeholder]",artist:"[Artista ficticio]",phrase:"[Una frase sobre la canción]",preview:"[Vista previa visual · sin audio]"},
+  // Carátula cuadrada 1:1. La canción empieza al abrir el regalo y acompaña el recorrido.
+  audio:{heading:"Nuestra banda sonora",src:"./assets/audio/time-in-a-bottle-jim-croce.mp3",photo:"./assets/fotos/album-jim-croce-you-dont-mess-around-with-jim.jpg",alt:"Carátula de You Don't Mess Around with Jim, de Jim Croce",title:"Time in a Bottle",artist:"Jim Croce",phrase:"Contigo, cada instante se vuelve un recuerdo que quiero guardar.",preview:"Vista previa visual · sin audio"},
   awards:{title:"Premios 2026",items:[
     {title:"[Premio a la mejor cita]",detail:"[Ganador y dedicatoria #1]"},
     {title:"[Premio a la mejor foto]",detail:"[Ganador y dedicatoria #2]"},
@@ -396,7 +398,8 @@ const WRAPPED_DATA = {
 const D=WRAPPED_DATA, U=D.ui, $=s=>document.querySelector(s), app=$('#app'), view=$('#view'), foot=$('footer'), dialog=$('dialog'), audio=$('#audio'), motion=matchMedia('(prefers-reduced-motion: reduce)');
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>String(n).padStart(2,'0');
-let page=0,month=0,award=0,opened=false,busy=false,playing=false,muted=true,failed=false,epoch=0,context;
+let page=0,month=0,award=0,opened=false,busy=false,playing=false,muted=false,failed=false,epoch=0;
+let musicStarted=false,pending=false,blocked=false,playAttempt=0;
 const paths={next:'M5 12h14m-6-6 6 6-6 6',back:'M19 12H5m6-6-6 6 6 6',close:'M5 5l14 14M19 5 5 19',expand:'M4 10V4h6m4 16h6v-6M4 4l6 6m4 4 6 6',mute:'M3 9h4l5-4v14l-5-4H3z M16 10l5 5m0-5-5 5',sound:'M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6M19 6q6 6 0 12',play:'M7 4l12 8-12 8z',pause:'M8 5v14m8-14v14',gift:'M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C0 8 7-3 12 8c12 0 5-11 0 0'};
 const icon=k=>`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${k==='pause'?3:1.6}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
 const heading=t=>`<h2>${esc(t)}</h2>`;
@@ -476,40 +479,51 @@ const screens=[
 ];
 function soundUI(){
   const b=$('#sound');b.innerHTML=icon(muted?'mute':'sound');
-  b.setAttribute('aria-label',U.sound);b.setAttribute('aria-pressed',String(!muted));
-  b.title=muted?'Activar sonido':'Silenciar';audio.muted=muted;
-}
-function chime(){
-  if(muted)return;
-  try{
-    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-    context??=new AC();context.resume().catch(()=>{});
-    [659,988,1318].forEach((hz,i)=>{
-      const t=context.currentTime+i*.105,o=context.createOscillator(),g=context.createGain();
-      o.frequency.value=hz;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.045,t+.02);
-      g.gain.exponentialRampToValueAtTime(.0001,t+.7);o.connect(g).connect(context.destination);o.start(t);o.stop(t+.75);
-    });
-  }catch{}
+  b.title=muted?'Activar sonido':'Silenciar música';
+  b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(!muted));
+  audio.muted=muted;
 }
 function playerUI(){
+  const active=playing||pending;
+  const global=$('#musicToggle');global.hidden=!D.audio.src||!musicStarted;
+  for(const b of [global,$('#play')]){
+    if(!b)continue;
+    b.innerHTML=icon(active?'pause':'play');
+    b.title=(active?U.pause:U.play)+' música';
+    b.setAttribute('aria-label',b.title);
+  }
   if(!$('#play'))return;
-  const b=$('#play'); b.innerHTML=icon(playing?'pause':'play');
-  b.setAttribute('aria-label',(playing?U.pause:U.play)+(!D.audio.src||failed?' vista previa visual':' canción'));
-  $('.eq').classList.toggle('playing',playing);
-  $('#trackStatus').textContent=failed?'Audio no disponible · vista previa visual':!D.audio.src?D.audio.preview:playing?(muted?'En silencio':'Reproduciendo'):U.play;
+  $('.eq').classList.toggle('playing',playing&&!muted&&!pending);
+  $('#trackStatus').textContent=failed?'No se pudo cargar la canción. Toca reproducir para reintentar.':blocked?'Toca reproducir para escuchar la canción.':!D.audio.src?D.audio.preview:pending?'Cargando canción…':playing?(muted?'En silencio':'Reproduciendo · te acompaña en el regalo'):'En pausa';
+}
+function playMusic(unmute=false){
+  if(!D.audio.src){playing=true;playerUI();return}
+  musicStarted=true;
+  if(unmute){muted=false;soundUI()}
+  const attempt=++playAttempt;
+  if(!audio.hasAttribute('src')||failed){failed=false;audio.src=D.audio.src}
+  blocked=false;pending=true;playerUI();
+  audio.play().then(()=>{
+    if(attempt!==playAttempt)return;
+    pending=false;playing=!audio.paused;playerUI();
+  }).catch(err=>{
+    if(attempt!==playAttempt)return;
+    pending=false;playing=false;
+    if(err.name==='NotAllowedError')blocked=true;
+    else if(err.name!=='AbortError')failed=true;
+    playerUI();
+  });
+}
+function pauseMusic(){
+  playAttempt++;pending=false;audio.pause();playing=false;playerUI();
 }
 function togglePlay(){
-  if(playing){audio.pause();playing=false;playerUI();return}
-  playing=true;
-  if(D.audio.src&&!failed){
-    muted=false;soundUI();
-    if(!audio.hasAttribute('src'))audio.src=D.audio.src;
-    audio.play().catch(err=>{if(err.name!=='AbortError'){failed=true;playerUI()}});
-  }
-  playerUI();
+  if(playing||pending)pauseMusic();else playMusic(true);
 }
-audio.onended=()=>{playing=false;playerUI()};
-audio.onerror=()=>{failed=true;playerUI()};
+audio.onplaying=()=>{pending=false;playing=true;playerUI()};
+audio.onpause=()=>{playing=false;playerUI()};
+audio.onended=()=>{pending=false;playing=false;playerUI()};
+audio.onerror=()=>{playAttempt++;pending=false;playing=false;failed=true;playerUI()};
 function setAward(i){
   award=i;const x=D.awards.items[i];
   $('#prizeNo').textContent=num(i+1)+' / '+num(D.awards.items.length);
@@ -541,7 +555,6 @@ function count(){
 }
 function render(n,focus=true){
   if(n<0||n>=screens.length||dialog.open)return;
-  if(page===4&&n!==4){audio.pause();playing=false}
   epoch++;page=n;app.dataset.page=n;
   $('#progress').hidden=!n;$('#progress').innerHTML=screens.map((_,i)=>`<i class="${i<=n?'done':''}"></i>`).join('');
   $('#chapter').textContent=n?num(n+1)+' / 10  ·  '+U.chapters[n]:'';
@@ -553,7 +566,7 @@ function render(n,focus=true){
     foot.innerHTML+=`<button class="next" data-act="next">${esc(label)}<span class="round">${icon('next')}</span></button>`;
   }
   if(n===2)count();
-  if(n===4)playerUI();
+  playerUI();
   if(n===5)setAward(award);
   if(n===6)setupRail();
   if(focus){view.focus({preventScroll:true});$('#announce').textContent=(n+1)+' de 10. '+(n===8&&opened?D.letter.salutation:U.chapters[n])}
@@ -577,7 +590,7 @@ function burst(){
 }
 motion.addEventListener?.('change',()=>{if(motion.matches)app.querySelectorAll('.spark').forEach(s=>s.remove())});
 function reveal(isGift){
-  busy=true;chime();if(isGift)burst();
+  busy=true;if(isGift){if(!musicStarted)playMusic();burst()}
   $('section').classList.add(isGift?'opening':'unsealed');
   setTimeout(()=>{busy=false;if(!isGift)opened=true;render(isGift?1:8)},motion.matches?0:isGift?840:670);
 }
@@ -604,12 +617,12 @@ app.onclick=e=>{
     if('detail'in d)return openDetail(+d.detail);
     if('month'in d)return scrollMonth(+d.month);
     if('award'in d)return setAward(+d.award);
-    if(b.id==='sound'){muted=!muted;soundUI();if(!playing)chime();playerUI();return}
+    if(b.id==='sound'){muted=!muted;soundUI();playerUI();return}
     switch(d.act){
       case 'next':case 'open':case 'letter':forward();break;
       case 'back':render(page-1);break;
       case 'play':togglePlay();break;
-      case 'replay':opened=false;month=award=0;if(audio.readyState)audio.currentTime=0;render(0);break;
+      case 'replay':pauseMusic();musicStarted=false;opened=false;month=award=0;if(audio.readyState)audio.currentTime=0;render(0);break;
       case 'timeline':month=0;render(6);break;
     }return
   }
@@ -630,7 +643,7 @@ document.addEventListener('keydown',e=>{
 });
 document.title=D.title;$('#brand').textContent=D.monogram;
 $('#sky').innerHTML=Array.from({length:85},(_,i)=>`<i style="left:${(i*37.731)%99}%;top:${(i*61.73)%99}%;font-size:${i%9?6:13}px;opacity:${.2+(i%5)*.1}">${i%9?'·':'<svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor"><path d="M5 0Q5 7 10 7Q5 7 5 14Q5 7 0 7Q5 7 5 0"/></svg>' }</i>`).join('');
-soundUI();render(0,false);
+audio.volume=.4;soundUI();render(0,false);
 </script>
 
 </body>

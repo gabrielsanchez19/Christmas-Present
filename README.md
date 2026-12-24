@@ -22,3 +22,9 @@ Busca `const WRAPPED_DATA` dentro de `index.html`. Ese bloque reúne los nombres
 - Los comentarios junto a los datos indican las proporciones de imagen y las longitudes de texto recomendadas.
 
 Para modificar el diseño, edita el bloque `<style>`. La lógica de navegación e interacción está después de `WRAPPED_DATA`.
+
+## Música del regalo
+
+El archivo compartido de **Time in a Bottle — Jim Croce** está en `assets/audio/time-in-a-bottle-jim-croce.mp3`; su carátula está en `assets/fotos/album-jim-croce-you-dont-mess-around-with-jim.jpg`.
+
+La canción comienza al tocar **Abrir regalo**, al 40 % de volumen, y continúa en bucle al navegar por las secciones. La cabecera permite pausar, reanudar y silenciar; la sección **Nuestra banda sonora** comparte el mismo reproductor. Si el navegador bloquea el inicio, se puede pulsar reproducir. **Volver a vivir 2026** pausa la canción y la devuelve al comienzo para la próxima apertura.
