@@ -352,11 +352,13 @@ const WRAPPED_DATA = {
   // Valores enteros (0 a 9999).
   numbers:{title:"Nuestro año en números",note:"Una historia que seguimos escribiendo juntos.",items:[
     {value:635,label:"Fotos"},{value:2,label:"Protagonistas"},{value:52,label:"Semanas juntos"},{value:1,label:"Equipo"}]},
-  // Tres fotos verticales 4:5. Títulos breves, detalle libre.
-  top:{title:"Tres momentos favoritos",hint:"Toca una tarjeta para ver el recuerdo.",items:[
-    {title:"[Momento #1 placeholder]",photo:"",alt:"[Foto 4:5 · Momento 1]",detail:"[Anécdota del momento #1]"},
-    {title:"[Momento #2 placeholder]",photo:"",alt:"[Foto 4:5 · Momento 2]",detail:"[Anécdota del momento #2]"},
-    {title:"[Momento #3 placeholder]",photo:"",alt:"[Foto 4:5 · Momento 3]",detail:"[Anécdota del momento #3]"}]},
+  // Cinco recuerdos en orden. Miniaturas 4:5; la ampliación conserva la foto completa.
+  top:{title:"5 de tantos momentos favoritos",hint:"Toca una tarjeta para ver el recuerdo.",items:[
+    {title:"Picnic para celebrarte",photo:"./assets/fotos/momento-01-picnic-certificacion-maestra-nicole.jpg",alt:"Gabriel con un letrero para celebrar la certificación de maestra de Nicole",detail:"Un picnic para celebrar tu certificación de maestra. ¡Qué orgullo verte alcanzar esta meta!"},
+    {title:"En familia en Barceloneta",photo:"./assets/fotos/momento-02-airbnb-familia-barceloneta.jpg",alt:"Nicole en la piscina del Airbnb durante la estadía familiar en Barceloneta",detail:"Nuestra estadía en un Airbnb con la familia en Barceloneta. Qué lindo fue compartir esos días contigo y con tu familia."},
+    {title:"Van Gogh en Vivo",photo:"./assets/fotos/momento-03-van-gogh-en-vivo.jpg",alt:"Gabriel besando la mejilla de Nicole entre girasoles en Van Gogh en Vivo",detail:"Nuestro date en Van Gogh en Vivo. Muchos girasoles, pero ninguno tan reluciente como tú."},
+    {title:"¡Bachillerato completado!",photo:"./assets/fotos/momento-04-celebracion-bachillerato.jpg",alt:"Mesa de celebración con una felicitación para Gabriel y una dedicatoria de Nicole",detail:"Celebrando que terminé el bachillerato. Gracias por acompañarme y hacer esta celebración tan especial."},
+    {title:"Jean y Cyclops",photo:"./assets/fotos/momento-05-cosplay-jean-cyclops-avengers-doomsday.jpg",alt:"Nicole y Gabriel con sus cosplays de Jean y Cyclops en el cine",detail:"Nuestros cosplays para Avengers: Doomsday. La Jean a mi Cyclops"}]},
   // Carátula cuadrada 1:1. Canción local, por ejemplo "./assets/cancion.mp3".
   audio:{heading:"Nuestra banda sonora",src:"",photo:"",alt:"[Carátula 1:1]",title:"[Canción placeholder]",artist:"[Artista ficticio]",phrase:"[Una frase sobre la canción]",preview:"[Vista previa visual · sin audio]"},
   awards:{title:"Premios 2026",items:[
@@ -388,7 +390,7 @@ const WRAPPED_DATA = {
   ]},
   letter:{title:"Una carta para ti",action:"Abrir la carta",salutation:"Querida Nicole,",paragraphs:["[Primer párrafo placeholder]","[Segundo párrafo placeholder]","[Tercer párrafo placeholder]"],signature:"Con amor, Gabriel"},
   end:{year:"2027:",line:"continuará…",message:"[Mensaje final placeholder]",replay:"Volver a vivir 2026",timeline:"Ver Timeline"},
-  ui:{back:"Anterior",next:"Siguiente",continue:"Continuar",close:"Cerrar",play:"Reproducir",pause:"Pausar",sound:"Sonido",chapters:["Regalo","Portada","En cifras","Top 3","Banda sonora","Premios","Timeline","Postales","Carta","Final"]}
+  ui:{back:"Anterior",next:"Siguiente",continue:"Continuar",close:"Cerrar",play:"Reproducir",pause:"Pausar",sound:"Sonido",chapters:["Regalo","Portada","En cifras","Top 5","Banda sonora","Premios","Timeline","Postales","Carta","Final"]}
 };
 
 const D=WRAPPED_DATA, U=D.ui, $=s=>document.querySelector(s), app=$('#app'), view=$('#view'), foot=$('footer'), dialog=$('dialog'), audio=$('#audio'), motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -559,7 +561,7 @@ function render(n,focus=true){
 function openDetail(i){
   if(page===6)scrollMonth(i,false);
   const x=(page===3?D.top.items:page===6?D.timeline.months:D.postcards.items)[i];
-  dialog.className=page===7?'light':'';
+  dialog.className=page===3||page===7?'light':'';
   dialog.innerHTML=`<article><div class="row"><h3 id="modalTitle">${esc(x.month||x.title)}</h3><button class="round" autofocus aria-label="${esc(U.close)}" data-act="close">${icon('close')}</button></div>${photo(x,page===3?i+1:page===7?[3,1,2,0][i]:i)}${x.month?heading(x.title):''}<p>${esc(x.detail)}</p></article>`;
   loadPhotos(dialog);dialog.showModal();dialog.scrollTop=0;
 }
