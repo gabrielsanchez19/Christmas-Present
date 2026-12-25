@@ -126,6 +126,7 @@ footer .next .round{background:var(--g);color:var(--bg-base)}
 .paper{width:100%;max-height:68cqh;overflow:auto;overscroll-behavior:contain;border-radius:5px;background:linear-gradient(105deg,#ecdcc8,transparent 42%),var(--paper-bg);color:var(--paper-ink);padding:26px 22px;text-align:left;animation:enter .65s}
 .paper p{color:inherit;margin:20px 0;font:17px/1.6 var(--serif);white-space:pre-line}
 .paper h3{color:var(--accent-wine)}
+.paper .signature{white-space:pre-line;line-height:1.4}
 .end h1{font-size:clamp(40px,12cqw,58px)}
 .end .display{font-size:clamp(78px,23cqw,110px);color:var(--g)}
 dialog{position:fixed;margin:auto;padding:0;border:var(--line);background:var(--bg-elevated);color:inherit;border-radius:26px;width:min(100%,430px);max-width:100%;max-height:88vh;max-height:88dvh;overscroll-behavior:contain;overflow:auto}
@@ -380,8 +381,13 @@ const WRAPPED_DATA = {
     {month:"Noviembre",photo:"./assets/fotos/timeline-11-noviembre-obra-de-van-gogh.jpeg",alt:"Nicole y Gabriel posando dentro de una recreación de una obra de Van Gogh",mood:"Arte juntos",title:"Dentro de un Van Gogh",summary:"Metiéndonos en la obra de Van Gogh",detail:"Metiéndonos en la obra de Van Gogh"},
     {month:"Diciembre",photo:"./assets/fotos/timeline-12-diciembre-segunda-navidad-juntos.jpeg",alt:"Nicole y Gabriel sonriendo juntos en el sofá durante su segunda Navidad",mood:"Navidad",title:"Nuestra segunda Navidad",summary:"Nuestra segunda Navidad juntos",detail:"Nosotros en nuestra segunda Navidad juntos"}
   ]},
-  letter:{title:"Una carta para ti",action:"Abrir la carta",salutation:"Querida Nicole,",paragraphs:["[Primer párrafo placeholder]","[Segundo párrafo placeholder]","[Tercer párrafo placeholder]"],signature:"Con amor, Gabriel"},
-  end:{year:"2027:",line:"continuará…",message:"[Mensaje final placeholder]",replay:"Volver a vivir 2026",timeline:"Ver Timeline"},
+  letter:{title:"Una carta para ti",action:"Abrir la carta",salutation:"Querida Nicole:",paragraphs:[
+    "Has sido la piedra angular de mi vida este año. Sin ti, no creo que hubiera sido capaz de lograr todas mis metas. Tú me motivas a seguir adelante cada día y a darlo todo en lo que me propongo realizar.",
+    "Eres una belleza, tanto por dentro como por fuera. Eres una chulería en pote. Eres más brillante que el sol y más apasionada que nadie en el mundo. Posees unos ojos de esmeralda que iluminan la oscuridad que enfrento día a día en esta vida. Eres mi todo.",
+    "Quiero aprovechar esta Navidad para demostrarte el inmenso amor que siento por ti, aunque ni todos los regalos y detalles que preparé alcanzan para expresar una décima parte de lo mucho que te amo.",
+    "¡Feliz Navidad y Año Nuevo, mi corazón!"
+  ],signature:"Con mucho amor,\nGabriel"},
+  end:{year:"2027:",line:"continuará…",replay:"Volver a vivir 2026",timeline:"Ver Timeline"},
   ui:{back:"Anterior",next:"Siguiente",continue:"Continuar",close:"Cerrar",play:"Reproducir",pause:"Pausar",sound:"Sonido",chapters:["Regalo","Portada","En cifras","Top 5","Banda sonora","Premios","Timeline","Carta","Final"]}
 };
 
@@ -463,8 +469,8 @@ const screens=[
  ()=>`<section>${heading(D.audio.heading)}<div class="record">${photo(D.audio,4)}</div><div class="player" data-interactive><div><h3>${esc(D.audio.title)}</h3><p>${esc(D.audio.artist)}</p></div><div class="eq" aria-hidden="true">${Array.from({length:41},(_,i)=>`<i style="height:${5+Math.abs(Math.sin(i*7.7))*26}px;animation-delay:-${i*.13}s"></i>`).join('')}</div><button id="play" class="round" data-act="play"></button><p id="trackStatus" class="hint" role="status"></p><p>${esc(D.audio.phrase)}</p></div></section>`,
  ()=>`<section>${heading(D.awards.title)}<div class="award" data-interactive><div class="award-meta">${medal()}<span class="small" id="prizeNo"></span></div><button class="award-photo" id="awardPhoto"></button><div aria-live="polite"><h3 id="prize"></h3><p id="winner"></p></div></div><div class="row choices">${D.awards.items.map((x,i)=>`<button class="round" data-award="${i}" aria-label="Premio ${i+1}: ${esc(x.title)}">${num(i+1)}</button>`).join('')}</div></section>`,
  ()=>`<section class="timeline" data-interactive>${heading(D.timeline.title)}<div class="months" role="group" aria-label="Elegir mes">${D.timeline.months.map((x,i)=>`<button data-month="${i}" aria-label="${esc(x.month)}">${esc(x.month.slice(0,3).toUpperCase())}</button>`).join('')}</div><div class="rail" role="group" aria-label="Recuerdos de enero a diciembre">${D.timeline.months.map((x,i)=>`<button class="month" data-detail="${i}"><span class="row small"><span>${esc(x.month)}</span><span>${esc(x.mood)}</span></span>${photo(x,i)}<strong>${esc(x.title)}</strong></button>`).join('')}</div><p class="hint">${esc(D.timeline.hint)}</p></section>`,
- ()=>opened?`<section data-interactive><article class="paper" tabindex="0" aria-label="Carta para ${esc(D.gift.name)}"><h3>${esc(D.letter.salutation)}</h3>${D.letter.paragraphs.map(p=>`<p>${esc(p)}</p>`).join('')}<h3>${esc(D.letter.signature)}</h3></article></section>`:`<section data-interactive>${heading(D.letter.title)}<button class="envelope" data-act="letter" aria-label="${esc(D.letter.action)}"><span class="flap"></span><span class="seal">${esc(D.monogram)}</span></button>${btn('letter',D.letter.action)}</section>`,
- ()=>`<section class="end"><div class="eyebrow">${esc(D.monogram)}</div><h1><span class="display">${esc(D.end.year)}</span><br>${esc(D.end.line)}</h1><p>${esc(D.end.message)}</p><div class="stack">${btn('replay',D.end.replay)}${btn('timeline',D.end.timeline,'secondary','')}</div></section>`
+ ()=>opened?`<section data-interactive><article class="paper" tabindex="0" aria-label="Carta para ${esc(D.gift.name)}"><h3>${esc(D.letter.salutation)}</h3>${D.letter.paragraphs.map(p=>`<p>${esc(p)}</p>`).join('')}<h3 class="signature">${esc(D.letter.signature)}</h3></article></section>`:`<section data-interactive>${heading(D.letter.title)}<button class="envelope" data-act="letter" aria-label="${esc(D.letter.action)}"><span class="flap"></span><span class="seal">${esc(D.monogram)}</span></button>${btn('letter',D.letter.action)}</section>`,
+ ()=>`<section class="end"><div class="eyebrow">${esc(D.monogram)}</div><h1><span class="display">${esc(D.end.year)}</span><br>${esc(D.end.line)}</h1><div class="stack">${btn('replay',D.end.replay)}${btn('timeline',D.end.timeline,'secondary','')}</div></section>`
 ];
 function soundUI(){
   const b=$('#sound');b.innerHTML=icon(muted?'mute':'sound');

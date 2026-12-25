@@ -4,7 +4,7 @@ Regalo interactivo de Navidad: **Nicole & Gabriel — 2026 Wrapped**.
 
 ## Base del proyecto
 
-`index.html` es la base del proyecto, importada del archivo original y personalizada con nuestros textos y fotos. Incluye la estructura, los estilos y la interacción en un solo archivo; las secciones pendientes conservan contenido de ejemplo.
+`index.html` contiene el regalo personalizado con nuestros textos y fotos. Incluye la estructura, los estilos y la interacción; las fotos y la canción se guardan en `assets/`.
 
 ## Abrir el proyecto
 
@@ -12,9 +12,9 @@ Abre `index.html` en un navegador. No requiere instalación de dependencias ni c
 
 ## Personalizar el contenido
 
-Busca `const WRAPPED_DATA` dentro de `index.html`. Ese bloque reúne los nombres, títulos, cifras, momentos favoritos, banda sonora, premios, recuerdos de cada mes, carta y mensaje final. El timeline lleva directamente a la carta.
+Busca `const WRAPPED_DATA` dentro de `index.html`. Ese bloque reúne los nombres, títulos, cifras, momentos favoritos, banda sonora, premios, recuerdos de cada mes, carta y cierre. El timeline lleva directamente a la carta.
 
-- Sustituye los textos entre corchetes y las cifras de ejemplo con la información del regalo.
+- Edita los textos y las cifras en ese bloque para actualizar la información del regalo.
 - Guarda cada foto nueva en `assets/fotos/` con un nombre descriptivo en minúsculas, sin espacios ni acentos y con palabras separadas por guiones; por ejemplo, `portada-nicole-gabriel.jpg`. Conserva los archivos originales fuera del repo.
 - Usa rutas relativas, por ejemplo `./assets/fotos/portada-nicole-gabriel.jpg`, en los campos `photo`. Para los momentos favoritos, añade el orden al nombre: `momento-01-picnic-certificacion-maestra-nicole.jpg`.
 - Completa los campos `alt` con descripciones de las fotos.
