@@ -100,6 +100,11 @@ footer .next .round{background:var(--g);color:var(--bg-base)}
 @keyframes beat{to{transform:scaleY(1)}}
 .award{width:100%;padding:26px 12px;display:grid;justify-items:center;gap:17px;background:radial-gradient(circle at 50% 35%,#9d683337,transparent 58%),var(--bg-glass)}
 .medal{width:min(48%,21cqh)}
+.award-meta{display:flex;align-items:center;gap:10px}
+.award .medal{width:32px;flex:none}
+.award-photo{display:block;width:min(100%,27cqh);border-radius:14px}
+.award-photo .photo{aspect-ratio:3/4}
+.award-photo img{object-fit:contain;background:#100c12}
 .choices{justify-content:center}
 .choices [aria-pressed=true],.months [aria-pressed=true]{background:var(--g);color:#21151c}
 .timeline{padding-inline:0;gap:clamp(8px,1.6cqh,16px)}
@@ -364,10 +369,10 @@ const WRAPPED_DATA = {
   // Carátula cuadrada 1:1. La canción empieza al abrir el regalo y acompaña el recorrido.
   audio:{heading:"Nuestra banda sonora",src:"./assets/audio/time-in-a-bottle-jim-croce.mp3",photo:"./assets/fotos/album-jim-croce-you-dont-mess-around-with-jim.jpg",alt:"Carátula de You Don't Mess Around with Jim, de Jim Croce",title:"Time in a Bottle",artist:"Jim Croce",phrase:"Contigo, cada instante se vuelve un recuerdo que quiero guardar.",preview:"Vista previa visual · sin audio"},
   awards:{title:"Premios 2026",items:[
-    {title:"[Premio a la mejor cita]",detail:"[Ganador y dedicatoria #1]"},
-    {title:"[Premio a la mejor foto]",detail:"[Ganador y dedicatoria #2]"},
-    {title:"[Premio a la mejor risa]",detail:"[Ganador y dedicatoria #3]"},
-    {title:"[Premio a la sorpresa]",detail:"[Ganador y dedicatoria #4]"}]},
+    {title:"Mejor cita",detail:"1.er aniversario de novios",photo:"./assets/fotos/premio-01-mejor-cita-primer-aniversario.jpg",alt:"Nicole y Gabriel celebrando su primer aniversario de novios con globos, rosas y un bizcocho"},
+    {title:"Foto más hermosa",detail:"Salida en Yauco",photo:"./assets/fotos/premio-02-foto-mas-hermosa-yauco.jpg",alt:"Nicole de perfil durante una salida en Yauco, con el cabello al viento"},
+    {title:"Mejor risa",detail:"Cuando te beso en el cachete",photo:"./assets/fotos/premio-03-mejor-risa-beso-en-el-cachete.jpg",alt:"Nicole sonriendo mientras Gabriel le da un beso en el cachete"},
+    {title:"Miss Omniverse",detail:"Nicole Ojeda",photo:"./assets/fotos/premio-04-miss-omniverse-nicole-ojeda.jpg",alt:"Nicole Ojeda con una corona, una banda y un ramo de flores"}]},
   // Doce fotos 4:5 en orden. Mood ≤ 14 caracteres, título ≤ 26, resumen ≤ 50.
   timeline:{title:"Mes a mes",hint:"Desliza los meses o toca una foto para abrirla.",months:[
     {month:"Enero",photo:"",alt:"[Foto 4:5 · Enero]",mood:"[Ánimo]",title:"[Título de enero]",summary:"[Resumen de enero]",detail:"[Historia de enero · placeholder]"},
@@ -471,7 +476,7 @@ const screens=[
  ()=>`<section>${heading(D.numbers.title)}<div class="grid">${D.numbers.items.map(x=>`<div class="metric"><b data-count="${Number(x.value)}">0</b>${esc(x.label)}</div>`).join('')}</div><p class="hint">${esc(D.numbers.note)}</p></section>`,
  ()=>`<section>${heading(D.top.title)}<div class="stack">${D.top.items.map((x,i)=>`<button class="card row" data-detail="${i}">${photo(x,i+1)}<strong><small>${num(i+1)}</small>${esc(x.title)}</strong>${icon('next')}</button>`).join('')}</div><p class="hint">${esc(D.top.hint)}</p></section>`,
  ()=>`<section>${heading(D.audio.heading)}<div class="record">${photo(D.audio,4)}</div><div class="player" data-interactive><div><h3>${esc(D.audio.title)}</h3><p>${esc(D.audio.artist)}</p></div><div class="eq" aria-hidden="true">${Array.from({length:41},(_,i)=>`<i style="height:${5+Math.abs(Math.sin(i*7.7))*26}px;animation-delay:-${i*.13}s"></i>`).join('')}</div><button id="play" class="round" data-act="play"></button><p id="trackStatus" class="hint" role="status"></p><p>${esc(D.audio.phrase)}</p></div></section>`,
- ()=>`<section>${heading(D.awards.title)}<div class="award" data-interactive>${medal()}<span class="small" id="prizeNo"></span><div aria-live="polite"><h3 id="prize"></h3><p id="winner"></p></div></div><div class="row choices">${D.awards.items.map((x,i)=>`<button class="round" data-award="${i}" aria-label="Premio ${i+1}">${num(i+1)}</button>`).join('')}</div></section>`,
+ ()=>`<section>${heading(D.awards.title)}<div class="award" data-interactive><div class="award-meta">${medal()}<span class="small" id="prizeNo"></span></div><button class="award-photo" id="awardPhoto"></button><div aria-live="polite"><h3 id="prize"></h3><p id="winner"></p></div></div><div class="row choices">${D.awards.items.map((x,i)=>`<button class="round" data-award="${i}" aria-label="Premio ${i+1}: ${esc(x.title)}">${num(i+1)}</button>`).join('')}</div></section>`,
  ()=>`<section class="timeline" data-interactive>${heading(D.timeline.title)}<div class="months" role="group" aria-label="Elegir mes">${D.timeline.months.map((x,i)=>`<button data-month="${i}" aria-label="${esc(x.month)}">${esc(x.month.slice(0,3).toUpperCase())}</button>`).join('')}</div><div class="rail" role="group" aria-label="Recuerdos de enero a diciembre">${D.timeline.months.map((x,i)=>`<button class="month" data-detail="${i}"><span class="row small"><span>${esc(x.month)}</span><span>${esc(x.mood)}</span></span>${photo(x,i)}<strong>${esc(x.title)}</strong><span class="hint">${esc(x.summary)}</span></button>`).join('')}</div><p class="hint">${esc(D.timeline.hint)}</p></section>`,
  ()=>`<section>${heading(D.postcards.title)}<div class="grid bento">${D.postcards.items.map((x,i)=>`<button data-detail="${i}" aria-label="Ampliar ${esc(x.title)}">${photo(x,[3,1,2,0][i])}${icon('expand')}</button>`).join('')}</div><p class="hint">${esc(D.postcards.hint)}</p></section>`,
  ()=>opened?`<section data-interactive><article class="paper" tabindex="0" aria-label="Carta para ${esc(D.gift.name)}"><h3>${esc(D.letter.salutation)}</h3>${D.letter.paragraphs.map(p=>`<p>${esc(p)}</p>`).join('')}<h3>${esc(D.letter.signature)}</h3></article></section>`:`<section data-interactive>${heading(D.letter.title)}<button class="envelope" data-act="letter" aria-label="${esc(D.letter.action)}"><span class="flap"></span><span class="seal">${esc(D.monogram)}</span></button>${btn('letter',D.letter.action)}</section>`,
@@ -528,6 +533,9 @@ function setAward(i){
   award=i;const x=D.awards.items[i];
   $('#prizeNo').textContent=num(i+1)+' / '+num(D.awards.items.length);
   $('#prize').textContent=x.title;$('#winner').textContent=x.detail;
+  const picture=$('#awardPhoto');picture.dataset.detail=i;
+  picture.setAttribute('aria-label','Ampliar foto: '+x.title);
+  picture.innerHTML=photo(x,i);loadPhotos(picture);
   view.querySelectorAll('[data-award]').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
 }
 function markMonth(i){
@@ -573,8 +581,8 @@ function render(n,focus=true){
 }
 function openDetail(i){
   if(page===6)scrollMonth(i,false);
-  const x=(page===3?D.top.items:page===6?D.timeline.months:D.postcards.items)[i];
-  dialog.className=page===3||page===7?'light':'';
+  const x=(page===3?D.top.items:page===5?D.awards.items:page===6?D.timeline.months:D.postcards.items)[i];
+  dialog.className=[3,5,7].includes(page)?'light':'';
   dialog.innerHTML=`<article><div class="row"><h3 id="modalTitle">${esc(x.month||x.title)}</h3><button class="round" autofocus aria-label="${esc(U.close)}" data-act="close">${icon('close')}</button></div>${photo(x,page===3?i+1:page===7?[3,1,2,0][i]:i)}${x.month?heading(x.title):''}<p>${esc(x.detail)}</p></article>`;
   loadPhotos(dialog);dialog.showModal();dialog.scrollTop=0;
 }
