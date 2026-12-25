@@ -12,7 +12,7 @@ Abre `index.html` en un navegador. No requiere instalación de dependencias ni c
 
 ## Personalizar el contenido
 
-Busca `const WRAPPED_DATA` dentro de `index.html`. Ese bloque reúne los nombres, títulos, cifras, momentos favoritos, banda sonora, premios, recuerdos de cada mes, postales, carta y mensaje final.
+Busca `const WRAPPED_DATA` dentro de `index.html`. Ese bloque reúne los nombres, títulos, cifras, momentos favoritos, banda sonora, premios, recuerdos de cada mes, carta y mensaje final. El timeline lleva directamente a la carta.
 
 - Sustituye los textos entre corchetes y las cifras de ejemplo con la información del regalo.
 - Guarda cada foto nueva en `assets/fotos/` con un nombre descriptivo en minúsculas, sin espacios ni acentos y con palabras separadas por guiones; por ejemplo, `portada-nicole-gabriel.jpg`. Conserva los archivos originales fuera del repo.

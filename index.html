@@ -23,7 +23,7 @@ button:active{filter:brightness(1.18)}
 [hidden]{display:none!important}
 #app{position:relative;isolation:isolate;width:100%;height:100vh;height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 100% 0%,#51172966,transparent 56%),linear-gradient(160deg,#20131f,var(--bg-base) 72%);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);container-type:size}
 @media(min-width:520px){#app{max-width:430px;height:min(92vh,860px);height:min(92dvh,860px);border-radius:32px;box-shadow:0 0 0 1px #e5c38a38,0 32px 90px #0009}}
-#app[data-page="0"],#app[data-page="9"]{background:radial-gradient(ellipse 80% 53% at 50% 54%,#70253b88,transparent),linear-gradient(175deg,#130e17,#220e19 59%,#100c12)}
+#app[data-page="0"],#app[data-page="8"]{background:radial-gradient(ellipse 80% 53% at 50% 54%,#70253b88,transparent),linear-gradient(175deg,#130e17,#220e19 59%,#100c12)}
 #sky{position:absolute;inset:0;z-index:-1;pointer-events:none}
 #sky i{position:absolute;color:var(--g);font-style:normal;line-height:1}
 header,footer{padding:0 6%;flex:none}
@@ -117,14 +117,6 @@ footer .next .round{background:var(--g);color:var(--bg-base)}
 .month .photo{width:min(100%,37cqh);margin-bottom:6px}
 .month strong{font:21px var(--serif)}
 .month .row{width:100%}
-.bento{grid-template-columns:1.15fr 1fr;grid-template-rows:repeat(12,1fr);height:min(58cqh,118cqw);gap:9px}
-.bento button{min-height:0;position:relative}
-.bento button:nth-child(1){grid-area:1/1/8/2}
-.bento button:nth-child(2){grid-area:1/2/6/3}
-.bento button:nth-child(3){grid-area:8/1/13/2}
-.bento button:nth-child(4){grid-area:6/2/13/3}
-.bento .photo{height:100%;aspect-ratio:auto}
-.bento button>svg{position:absolute;right:12px;top:12px;z-index:3;filter:drop-shadow(0 1px 3px #000)}
 .envelope{position:relative;margin:12% auto 4%;width:90%;aspect-ratio:1.55;background:#c9ad90;border-radius:8px;perspective:850px;filter:drop-shadow(0 18px 28px #0006)}
 .envelope:before,.flap{content:"";position:absolute;inset:0;background:linear-gradient(30deg,#ddc8af,var(--paper-bg));clip-path:polygon(0 0,50% 53%,100% 0,100% 100%,0 100%);border-radius:7px}
 .flap{background:linear-gradient(#fff6e9,#d9bea1);clip-path:polygon(0 0,100% 0,50% 65%);transform-origin:top;transition:transform .65s}
@@ -388,16 +380,9 @@ const WRAPPED_DATA = {
     {month:"Noviembre",photo:"./assets/fotos/timeline-11-noviembre-obra-de-van-gogh.jpeg",alt:"Nicole y Gabriel posando dentro de una recreación de una obra de Van Gogh",mood:"Arte juntos",title:"Dentro de un Van Gogh",summary:"Metiéndonos en la obra de Van Gogh",detail:"Metiéndonos en la obra de Van Gogh"},
     {month:"Diciembre",photo:"./assets/fotos/timeline-12-diciembre-segunda-navidad-juntos.jpeg",alt:"Nicole y Gabriel sonriendo juntos en el sofá durante su segunda Navidad",mood:"Navidad",title:"Nuestra segunda Navidad",summary:"Nuestra segunda Navidad juntos",detail:"Nosotros en nuestra segunda Navidad juntos"}
   ]},
-  // Las postales se recortan en la cuadrícula. La ampliación conserva la foto completa.
-  postcards:{title:"Cuatro postales",hint:"Toca una postal para verla en grande.",items:[
-    {photo:"",alt:"[Postal 01]",title:"[Postal 01]",detail:"[Pie de foto 1]"},
-    {photo:"",alt:"[Postal 02]",title:"[Postal 02]",detail:"[Pie de foto 2]"},
-    {photo:"",alt:"[Postal 03]",title:"[Postal 03]",detail:"[Pie de foto 3]"},
-    {photo:"",alt:"[Postal 04]",title:"[Postal 04]",detail:"[Pie de foto 4]"}
-  ]},
   letter:{title:"Una carta para ti",action:"Abrir la carta",salutation:"Querida Nicole,",paragraphs:["[Primer párrafo placeholder]","[Segundo párrafo placeholder]","[Tercer párrafo placeholder]"],signature:"Con amor, Gabriel"},
   end:{year:"2027:",line:"continuará…",message:"[Mensaje final placeholder]",replay:"Volver a vivir 2026",timeline:"Ver Timeline"},
-  ui:{back:"Anterior",next:"Siguiente",continue:"Continuar",close:"Cerrar",play:"Reproducir",pause:"Pausar",sound:"Sonido",chapters:["Regalo","Portada","En cifras","Top 5","Banda sonora","Premios","Timeline","Postales","Carta","Final"]}
+  ui:{back:"Anterior",next:"Siguiente",continue:"Continuar",close:"Cerrar",play:"Reproducir",pause:"Pausar",sound:"Sonido",chapters:["Regalo","Portada","En cifras","Top 5","Banda sonora","Premios","Timeline","Carta","Final"]}
 };
 
 const D=WRAPPED_DATA, U=D.ui, $=s=>document.querySelector(s), app=$('#app'), view=$('#view'), foot=$('footer'), dialog=$('dialog'), audio=$('#audio'), motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -478,7 +463,6 @@ const screens=[
  ()=>`<section>${heading(D.audio.heading)}<div class="record">${photo(D.audio,4)}</div><div class="player" data-interactive><div><h3>${esc(D.audio.title)}</h3><p>${esc(D.audio.artist)}</p></div><div class="eq" aria-hidden="true">${Array.from({length:41},(_,i)=>`<i style="height:${5+Math.abs(Math.sin(i*7.7))*26}px;animation-delay:-${i*.13}s"></i>`).join('')}</div><button id="play" class="round" data-act="play"></button><p id="trackStatus" class="hint" role="status"></p><p>${esc(D.audio.phrase)}</p></div></section>`,
  ()=>`<section>${heading(D.awards.title)}<div class="award" data-interactive><div class="award-meta">${medal()}<span class="small" id="prizeNo"></span></div><button class="award-photo" id="awardPhoto"></button><div aria-live="polite"><h3 id="prize"></h3><p id="winner"></p></div></div><div class="row choices">${D.awards.items.map((x,i)=>`<button class="round" data-award="${i}" aria-label="Premio ${i+1}: ${esc(x.title)}">${num(i+1)}</button>`).join('')}</div></section>`,
  ()=>`<section class="timeline" data-interactive>${heading(D.timeline.title)}<div class="months" role="group" aria-label="Elegir mes">${D.timeline.months.map((x,i)=>`<button data-month="${i}" aria-label="${esc(x.month)}">${esc(x.month.slice(0,3).toUpperCase())}</button>`).join('')}</div><div class="rail" role="group" aria-label="Recuerdos de enero a diciembre">${D.timeline.months.map((x,i)=>`<button class="month" data-detail="${i}"><span class="row small"><span>${esc(x.month)}</span><span>${esc(x.mood)}</span></span>${photo(x,i)}<strong>${esc(x.title)}</strong></button>`).join('')}</div><p class="hint">${esc(D.timeline.hint)}</p></section>`,
- ()=>`<section>${heading(D.postcards.title)}<div class="grid bento">${D.postcards.items.map((x,i)=>`<button data-detail="${i}" aria-label="Ampliar ${esc(x.title)}">${photo(x,[3,1,2,0][i])}${icon('expand')}</button>`).join('')}</div><p class="hint">${esc(D.postcards.hint)}</p></section>`,
  ()=>opened?`<section data-interactive><article class="paper" tabindex="0" aria-label="Carta para ${esc(D.gift.name)}"><h3>${esc(D.letter.salutation)}</h3>${D.letter.paragraphs.map(p=>`<p>${esc(p)}</p>`).join('')}<h3>${esc(D.letter.signature)}</h3></article></section>`:`<section data-interactive>${heading(D.letter.title)}<button class="envelope" data-act="letter" aria-label="${esc(D.letter.action)}"><span class="flap"></span><span class="seal">${esc(D.monogram)}</span></button>${btn('letter',D.letter.action)}</section>`,
  ()=>`<section class="end"><div class="eyebrow">${esc(D.monogram)}</div><h1><span class="display">${esc(D.end.year)}</span><br>${esc(D.end.line)}</h1><p>${esc(D.end.message)}</p><div class="stack">${btn('replay',D.end.replay)}${btn('timeline',D.end.timeline,'secondary','')}</div></section>`
 ];
@@ -565,25 +549,25 @@ function render(n,focus=true){
   if(n<0||n>=screens.length||dialog.open)return;
   epoch++;page=n;app.dataset.page=n;
   $('#progress').hidden=!n;$('#progress').innerHTML=screens.map((_,i)=>`<i class="${i<=n?'done':''}"></i>`).join('');
-  $('#chapter').textContent=n?num(n+1)+' / 10  ·  '+U.chapters[n]:'';
+  $('#chapter').textContent=n?num(n+1)+' / '+num(screens.length)+'  ·  '+U.chapters[n]:'';
   view.innerHTML=screens[n]();view.scrollTop=0;loadPhotos(view);
   foot.hidden=!n;
   foot.innerHTML=n?`<button class="round" data-act="back" aria-label="${esc(U.back)}">${icon('back')}</button>`:'';
-  if(n&&n<9&&(n!==8||opened)){
-    const label=[6,8].includes(n)?U.continue:U.next;
+  if(n&&n<screens.length-1&&(n!==7||opened)){
+    const label=[6,7].includes(n)?U.continue:U.next;
     foot.innerHTML+=`<button class="next" data-act="next">${esc(label)}<span class="round">${icon('next')}</span></button>`;
   }
   if(n===2)count();
   playerUI();
   if(n===5)setAward(award);
   if(n===6)setupRail();
-  if(focus){view.focus({preventScroll:true});$('#announce').textContent=(n+1)+' de 10. '+(n===8&&opened?D.letter.salutation:U.chapters[n])}
+  if(focus){view.focus({preventScroll:true});$('#announce').textContent=(n+1)+' de '+screens.length+'. '+(n===7&&opened?D.letter.salutation:U.chapters[n])}
 }
 function openDetail(i){
   if(page===6)scrollMonth(i,false);
-  const x=(page===3?D.top.items:page===5?D.awards.items:page===6?D.timeline.months:D.postcards.items)[i];
-  dialog.className=[3,5,6,7].includes(page)?'light':'';
-  dialog.innerHTML=`<article><div class="row"><h3 id="modalTitle">${esc(x.month||x.title)}</h3><button class="round" autofocus aria-label="${esc(U.close)}" data-act="close">${icon('close')}</button></div>${photo(x,page===3?i+1:page===7?[3,1,2,0][i]:i)}${x.month?heading(x.title):''}<p>${esc(x.detail)}</p></article>`;
+  const x=(page===3?D.top.items:page===5?D.awards.items:D.timeline.months)[i];
+  dialog.className='light';
+  dialog.innerHTML=`<article><div class="row"><h3 id="modalTitle">${esc(x.month||x.title)}</h3><button class="round" autofocus aria-label="${esc(U.close)}" data-act="close">${icon('close')}</button></div>${photo(x,page===3?i+1:i)}${x.month?heading(x.title):''}<p>${esc(x.detail)}</p></article>`;
   loadPhotos(dialog);dialog.showModal();dialog.scrollTop=0;
 }
 dialog.onclick=e=>{if(e.target===dialog||e.target.closest('[data-act="close"]'))dialog.close()};
@@ -600,14 +584,14 @@ motion.addEventListener?.('change',()=>{if(motion.matches)app.querySelectorAll('
 function reveal(isGift){
   busy=true;if(isGift){if(!musicStarted)playMusic();burst()}
   $('section').classList.add(isGift?'opening':'unsealed');
-  setTimeout(()=>{busy=false;if(!isGift)opened=true;render(isGift?1:8)},motion.matches?0:isGift?840:670);
+  setTimeout(()=>{busy=false;if(!isGift)opened=true;render(isGift?1:7)},motion.matches?0:isGift?840:670);
 }
 function forward(){
-  if(!page)reveal(true);else if(page===8&&!opened)reveal(false);else render(page+1)
+  if(!page)reveal(true);else if(page===7&&!opened)reveal(false);else render(page+1)
 }
 const protectedArea='button,[data-interactive],dialog,a,input,textarea,select,audio,video';
 let startTouch=null,blockClick=0;
-function free(){return !busy&&!dialog.open&&![0,6,8].includes(page)}
+function free(){return !busy&&!dialog.open&&![0,6,7].includes(page)}
 view.addEventListener('touchstart',e=>{
   startTouch=free()&&e.touches.length===1&&!e.target.closest(protectedArea)?e.touches[0]:null;
 },{passive:true});
